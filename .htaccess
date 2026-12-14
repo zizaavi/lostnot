@@ -1,0 +1,18 @@
+Options -Indexes
+DirectoryIndex index.html
+RewriteEngine On
+
+# Blokir akses HTTP langsung ke folder sensitif (tetap izinkan rewrite internal Apache)
+RewriteCond %{THE_REQUEST} \s/+[^\s]*?/(includes|config|sql)/ [NC,OR]
+RewriteCond %{THE_REQUEST} \s/+(includes|config|sql)/ [NC]
+RewriteRule ^ - [F,L]
+
+# File bantu PHP di api/ (berawalan garis bawah) tidak boleh dibuka langsung
+RewriteRule (^|/)_[a-z]+\.php$ - [F,L]
+
+# Lindungi semua halaman aplikasi (.html) di sisi server sebelum konten dikirim ke browser.
+# Halaman publik (tanpa login): index.html, landing.html, login.html, register.html,
+# lupa-kata-sandi.html, kebijakan-privasi.html, syarat-layanan.html
+# PENTING: daftar ini harus sama dengan $ALLOWED_PAGES di includes/page_guard.php
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^(beranda|jelajah-barang|detail-barang|hub-pilihan-laporan|form-lapor-kehilangan|form-lapor-temuan|ajukan-klaim-kepemilikan|konfirmasi-penemuan-barang|progres-klaim|sukses|profil-riwayat-laporanku|edit-profil|verifikasi-klaim|verifikasi-pengambilan)\.html$ includes/page_guard.php?page=$1.html [L,QSA]
